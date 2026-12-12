@@ -2,6 +2,21 @@ import type { ProbeServer } from './types'
 
 export type TrafficRange = 'period' | 'recent7'
 
+// 流量进位基数(#2092):服务器设成十进制按 1000,否则 1024。
+export function trafficBase(unit?: string): number {
+  return unit === 'decimal' ? 1000 : 1024
+}
+
+// 多台服务器的合计按哪种进制显示:全部设成十进制才是 'decimal',混着的、空列表为 undefined(按 1024、标 GB)。
+// 单台服务器的数字一律按它自己的 traffic_unit;明确设成二进制的标 KiB / MiB / GiB(与面板一致)。
+export function sharedTrafficUnit(
+  servers: { traffic_unit?: string }[],
+): 'decimal' | undefined {
+  return servers.length > 0 && servers.every((s) => s.traffic_unit === 'decimal')
+    ? 'decimal'
+    : undefined
+}
+
 export function billableTraffic(server: ProbeServer): number | undefined {
   return server.traffic_used ?? server.traffic_used_total
 }
